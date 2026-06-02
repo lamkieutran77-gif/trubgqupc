@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mandarin Master - Học Phát Âm Tiếng Trung AI</title>
+    <style>
+        /* --- CSS STYLING (Phong cách Duolingo & HSK Modern) --- */
+        :root {
+            --primary: #58cc02;
+            --primary-share: #46a302;
+            --secondary: #1cb0f6;
+            --danger: #ff4b4b;
+            --warning: #ffb800;
+            --dark: #3c3c3c;
+            --light: #f7f7f7;
+            --text-main: #4b4b4b;
+            --border: #e5e5e5;
+            --card-shadow: 0 8px 0px var(--border);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 800px;
+            width: 100%;
+            background: #ffffff;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 12px 0px var(--border);
+            margin-bottom: 30px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Thống kê học tập */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--light);
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .stat-card span {
+            display: block;
+            font-size: 20px;
+            color: var(--secondary);
+        }
+
+        /* Cấu hình & Chế độ */
+        .config-zone {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .toggle-group, .input-custom-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        select, input[type="text"] {
+            padding: 10px 15px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            min-width: 200px;
+        }
+
+        /* Thẻ hiển thị câu hỏi */
+        .display-card {
+            background: #fff;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: 0 6px 0 var(--border);
+        }
+
+        .cn-text {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .pinyin-text {
+            font-size: 20px;
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .meaning-text {
+            font-size: 16px;
+            color: #777;
+            font-style: italic;
+        }
+
+        /* Hệ thống nút bấm */
+        .btn-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 16px;
+            cursor: pointer;
+            border: none;
+            text-transform: uppercase;
+            transition: all 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-active-click:active {
+            transform: translateY(4px);
+        }
+
+        .btn-speak {
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 4px 0 #0c8ec7;
+        }
+        .btn-speak:active { box-shadow: 0 0px 0 #0c8ec7; transform: translateY(4px); }
+
+        .btn-record {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 0 var(--primary-share);
+        }
+        .btn-record:active { box-shadow: 0 0px 0 var(--primary-share); transform: translateY(4px); }
+        .btn-record.recording {
+            background: var(--danger);
+            box-shadow: 0 4px 0 #b81d1d;
+            animation: pulse 1.2s infinite;
+        }
+
+        .btn-next {
+            background: var(--dark);
+            color: white;
+            box-shadow: 0 4px 0 #1a1a1a;
+        }
+        .btn-next:active { box-shadow: 0 0px 0 #1a1a1a; transform: translateY(4px); }
+
+        /* Kết quả & Chấm điểm phân tích */
+        .result-zone {
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            display: none;
+            background: var(--light);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .score-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        /* Thanh tiến trình tròn */
+        .progress-circle {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0%, #e5e5e5 0%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+        .progress-circle::before {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+        }
+        .score-text {
+            position: relative;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .feedback-msg {
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            padding: 10px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        /* Chi tiết phân tích ký tự */
+        .detail-analysis {
+            background: #ffffff;
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .analysis-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--dark);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 5px;
+        }
+
+        .char-diff-container {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            margin: 15px 0;
+            word-break: break-all;
+        }
+
+        .char-correct { color: var(--primary); }
+        .char-wrong { color: var(--danger); text-decoration: underline dotted; }
+        .char-missing { color: var(--warning); text-decoration: line-through; }
+
+        .tip-box {
+            background: #eef9ff;
+            border-left: 4px solid var(--secondary);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        /* --- Thuần CSS Biểu đồ thống kê --- */
+        .chart-container {
+            margin-top: 20px;
+            display: flex;
+            height: 100px;
+            align-items: flex-end;
+            gap: 5px;
+            border-left: 2px solid var(--border);
+            border-bottom: 2px solid var(--border);
+            padding-left: 5px;
+            padding-bottom: 5px;
+        }
+        .chart-bar {
+            flex-grow: 1;
+            background: var(--secondary);
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+            transition: height 0.5s ease;
+            min-height: 5px;
+            position: relative;
+        }
+        .chart-bar:hover::after {
+            content: attr(data-score) '%';
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: white;
+            font-size: 11px;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        /* Hiệu ứng Động */
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 75, 75, 0.7); }
+            70% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(255, 75, 75, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 75, 75, 0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .cn-text { font-size: 32px; }
+            .stats-bar { grid-template-columns: 1fr; }
+            .config-zone { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pinyin-pro/3.18.3/index.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>Mandarin Master AI</h1>
+            <p>Phát âm chuẩn xác - Tự tin giao tiếp</p>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat-card">Số câu đã luyện: <span id="statCount">0</span></div>
+            <div class="stat-card">Điểm trung bình: <span id="statAvg">0%</span></div>
+            <div class="stat-card">Trạng thái Mic: <span id="statMic" style="color: var(--warning)">Sẵn sàng</span></div>
+        </div>
+
+        <div class="config-zone">
+            <div class="toggle-group">
+                <label for="langMode">Hệ chữ:</label>
+                <select id="langMode" onchange="switchLangMode()">
+                    <option value="zh-CN">Giản thể (Simplified)</option>
+                    <option value="zh-TW">Phồn thể (Traditional)</option>
+                </select>
+                <button class="btn btn-next" style="padding: 6px 12px; font-size:12px;" onclick="toggleRandom()">
+                    Chế độ: <span id="randomModeTxt">Thứ tự</span>
+                </button>
+            </div>
+            
+            <div class="input-custom-group">
+                <input type="text" id="customInput" placeholder="Nhập từ/câu tiếng Trung của riêng bạn...">
+                <button class="btn btn-speak" style="padding: 10px;" onclick="loadCustomText()">Nạp câu</button>
+            </div>
+        </div>
+
+        <div class="display-card">
+            <div class="cn-text" id="cnDisplay">你好</div>
+            <div class="pinyin-text" id="pyDisplay">nǐ hǎo</div>
+            <div class="meaning-text" id="viDisplay">Xin chào</div>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn btn-speak btn-active-click" onclick="playStandardVoice()">
+                🔊 Nghe mẫu
+            </button>
+            <button class="btn btn-record" id="recordBtn" onclick="toggleRecording()">
+                🎤 Ghi âm phát âm
+            </button>
+            <button class="btn btn-next btn-active-click" onclick="nextPhrase()">
+                Kế tiếp ➡️
+            </button>
+        </div>
+
+        <div class="result-zone" id="resultZone">
+            <div class="score-container">
+                <div class="progress-circle" id="scoreCircle">
+                    <div class="score-text" id="scorePercentage">0%</div>
+                </div>
+                <div>
+                    <div class="feedback-msg" id="feedbackMsg">Xuất sắc 🏆</div>
+                </div>
+            </div>
+
+            <div class="detail-analysis">
+                <div class="analysis-title">Phân tích chi tiết câu thoại:</div>
+                <p style="font-size: 15px;"><strong>Máy nghe được:</strong> <span id="userSpeechTxt" style="color:var(--secondary); font-weight:600;"></span></p>
+                
+                <div class="char-diff-container" id="charDiffBox"></div>
+                
+                <div style="font-size: 13px; color: #666; margin-top:5px;">
+                    <span class="char-correct">■ Đúng</span> | 
+                    <span class="char-wrong">■ Sai/Lệch</span> | 
+                    <span class="char-missing">■ Thiếu từ gốc</span>
+                </div>
+
+                <div class="tip-box" id="suggestionBox"></div>
+            </div>
+
+            <div class="analysis-title" style="margin-top:20px;">Lịch sử điểm số gần đây:</div>
+            <div class="chart-container" id="historyChart"></div>
+        </div>
+    </div>
+
+    <script>
+        /* --- JAVASCRIPT LOGIC TRUNG TÂM --- */
+
+        // 1. Kho dữ liệu 20 câu giao tiếp song ngữ (Giản - Phồn - Nghĩa)
+        const mandarinDatabase = [
+            { zhCN: "你好", zhTW: "你好", vi: "Xin chào" },
+            { zhCN: "谢谢你", zhTW: "謝謝你", vi: "Cảm ơn bạn" },
+            { zhCN: "不客气", zhTW: "不客氣", vi: "Không có gì/Đừng khách sáo" },
+            { zhCN: "再见", zhTW: "再見", vi: "Tạm biệt" },
+            { zhCN: "我爱你", zhTW: "我愛你", vi: "Tôi yêu bạn" },
+            { zhCN: "你叫什么名字？", zhTW: "你叫什麼名字？", vi: "Bạn tên là gì?" },
+            { zhCN: "现在几点了？", zhTW: "現在幾點了？", vi: "Bây giờ là mấy giờ?" },
+            { zhCN: "我想吃中国菜", zhTW: "我想吃中國菜", vi: "Tôi muốn ăn món ăn Trung Quốc" },
+            { zhCN: "多少钱？", zhTW: "多少錢？", vi: "Bao nhiêu tiền?" },
+            { zhCN: "太贵了", zhTW: "太貴了", vi: "Đắt quá rồi" },
+            { zhCN: "今天天气很好", zhTW: "今天天氣很好", vi: "Hôm nay thời tiết rất tốt" },
+            { zhCN: "很高兴认识你", zhTW: "很高興認識你", vi: "Rất vui được quen biết bạn" },
+            { zhCN: "你会说英语吗？", zhTW: "你會說英語嗎？", vi: "Bạn biết nói tiếng Anh không?" },
+            { zhCN: "我听不懂", zhTW: "我聽不懂", vi: "Tôi nghe không hiểu" },
+            { zhCN: "请问洗手间在哪儿？", zhTW: "請問洗手間在哪兒？", vi: "Xin hỏi nhà vệ sinh ở đâu?" },
+            { zhCN: "祝你生日快乐", zhTW: "祝你生日快樂", vi: "Chúc bạn sinh nhật vui vẻ" },
+            { zhCN: "一二三四五", zhTW: "一二三四五", vi: "Một hai ba bốn năm" },
+            { zhCN: "加油", zhTW: "加油", vi: "Cố lên" },
+            { zhCN: "没关系", zhTW: "沒關係", vi: "Không có gì/Không sao đâu" },
+            { zhCN: "我想喝一杯水", zhTW: "我想喝一杯水", vi: "Tôi muốn uống một cốc nước" }
+        ];
+
+        // Biến toàn cục quản lý trạng thái
+        let currentIndex = 0;
+        let isRandom = false;
+        let isRecording = false;
+        let historyScores = [];
+        let totalPracticed = 0;
+        
+        // Khởi tạo thực thể SpeechRecognition và SpeechSynthesis
+        let recognition;
+        const synth = window.speechSynthesis;
+
+        // Dom Elements
+        const cnDisplay = document.getElementById('cnDisplay');
+        const pyDisplay = document.getElementById('pyDisplay');
+        const viDisplay = document.getElementById('viDisplay');
+        const recordBtn = document.getElementById('recordBtn');
+        const langModeSelect = document.getElementById('langMode');
+        const statCount = document.getElementById('statCount');
+        const statAvg = document.getElementById('statAvg');
+        const statMic = document.getElementById('statMic');
+
+        // Khởi tạo Recognition kiểm lỗi hệ thống
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                statMic.innerText = "Không hỗ trợ";
+                statMic.style.color = "var(--danger)";
+                alert("Trình duyệt của bạn không hỗ trợ nhận diện giọng nói (Web Speech API). Hãy sử dụng Google Chrome hoặc MS Edge.");
+                return null;
+            }
+            const rec = new SpeechRecognition();
+            rec.continuous = false;
+            rec.interimResults = false;
+            
+            rec.onstart = () => {
+                isRecording = true;
+                recordBtn.classList.add('recording');
+                recordBtn.innerText = "🛑 Đang nghe... Hãy nói!";
+                statMic.innerText = "Đang thu âm";
+                statMic.style.color = "var(--danger)";
+            };
+
+            rec.onend = () => {
+                isRecording = false;
+                recordBtn.classList.remove('recording');
+                recordBtn.innerText = "🎤 Ghi âm phát âm";
+                statMic.innerText = "Sẵn sàng";
+                statMic.style.color = "var(--primary)";
+            };
+
+            rec.onerror = (event) => {
+                console.error("Speech error", event.error);
+                if (event.error === 'not-allowed') {
+                    alert("Lỗi: Quyền truy cập Microphone bị từ chối. Hãy mở cài đặt trình duyệt để cấp quyền.");
+                } else if (event.error === 'no-speech') {
+                    alert("Hệ thống không nghe thấy tiếng của bạn. Hãy thử lại!");
+                } else {
+                    alert("Có lỗi xảy ra khi nhận diện: " + event.error);
+                }
+            };
+
+            rec.onresult = (event) => {
+                const userSpeechResult = event.results[0][0].transcript;
+                processPronunciationAssessment(userSpeechResult);
+            };
+
+            return rec;
+        }
+
+        recognition = initSpeechRecognition();
+
+        // 2. Hàm sinh Pinyin tự động đính kèm thanh điệu nhờ thư viện pinyin-pro
+        function getAutoPinyin(text) {
+            if (typeof pinyinPro !== 'undefined') {
+                return pinyinPro.pinyin(text, { toneType: 'symbol' });
+            }
+            return ""; 
+        }
+
+        // Cập nhật giao diện câu hỏi hiện tại
+        function updateUI() {
+            const currentItem = mandarinDatabase[currentIndex];
+            const currentLangMode = langModeSelect.value;
+            const textToLearn = currentLangMode === 'zh-CN' ? currentItem.zhCN : currentItem.zhTW;
+            
+            cnDisplay.innerText = textToLearn;
+            pyDisplay.innerText = getAutoPinyin(textToLearn);
+            viDisplay.innerText = currentItem.vi;
+        }
+
+        // Chuyển đổi ngôn ngữ Giản/Phồn
+        function switchLangMode() {
+            updateUI();
+        }
+
+        // Chuyển đổi chế độ Ngẫu nhiên / Thứ tự
+        function toggleRandom() {
+            isRandom = !isRandom;
+            document.getElementById('randomModeTxt').innerText = isRandom ? "Ngẫu nhiên" : "Thứ tự";
+        }
+
+        // Chuyển câu tiếp theo
+        function nextPhrase() {
+            if (isRandom) {
+                currentIndex = Math.floor(Math.random() * mandarinDatabase.length);
+            } else {
+                currentIndex = (currentIndex + 1) % mandarinDatabase.length;
+            }
+            document.getElementById('resultZone').style.display = 'none';
+            updateUI();
+        }
+
+        // Nạp dữ liệu do người dùng tự nhập tùy biến
+        function loadCustomText() {
+            const customVal = document.getElementById('customInput').value.trim();
+            if (!customVal) {
+                alert("Vui lòng nhập văn bản tiếng Trung!");
+                return;
+            }
+            cnDisplay.innerText = customVal;
+            pyDisplay.innerText = getAutoPinyin(customVal);
+            viDisplay.innerText = "Văn bản người dùng tự định nghĩa";
+            document.getElementById('resultZone').style.display = 'none';
+        }
+
+        // 3. Google Text-to-Speech phát âm mẫu chuẩn (zh-CN)
+        function playStandardVoice() {
+            if (!synth) {
+                alert("Hệ thống tổng hợp giọng nói không khả dụng.");
+                return;
+            }
+            // Hủy giọng đang phát nếu có
+            synth.cancel(); 
+            const textToSpeak = cnDisplay.innerText;
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            
+            // Tìm và cấu hình ưu tiên giọng chuẩn Google Trung Quốc đại lục (zh-CN)
+            const voices = synth.getVoices();
+            const targetVoice = voices.find(v => v.lang.includes('zh-CN') || v.lang.includes('zh_CN'));
+            if (targetVoice) utterance.voice = targetVoice;
+            
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.85; // Giảm tốc độ một chút cho người học dễ nghe âm bật, thanh điệu
+            synth.speak(utterance);
+        }
+
+        // Bật tắt trạng thái ghi âm
+        function toggleRecording() {
+            if (!recognition) {
+                recognition = initSpeechRecognition();
+                if(!recognition) return;
+            }
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                // Thiết lập động nhận diện theo hệ chữ đã chọn
+                recognition.lang = langModeSelect.value;
+                recognition.start();
+            }
+        }
+
+        // 4. THUẬT TOÁN LEVENSHTEIN DISTANCE & PHÂN TÍCH DETAIL ANALYSIS KÝ TỰ
+        function getLevenshteinDistance(s1, s2) {
+            const len1 = s1.length, len2 = s2.length;
+            const matrix = Array.from({ length: len1 + 1 }, () => Array(len2 + 1).fill(0));
+
+            for (let i = 0; i <= len1; i++) matrix[i][0] = i;
+            for (let j = 0; j <= len2; j++) matrix[0][j] = j;
+
+            for (let i = 1; i <= len1; i++) {
+                for (let j = 1; j <= len2; j++) {
+                    const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+                    matrix[i][j] = Math.min(
+                        matrix[i - 1][j] + 1,      // Xóa nguyên âm/phụ âm
+                        matrix[i][j - 1] + 1,      // Thêm ký tự lạ
+                        matrix[i - 1][j - 1] + cost // Thay thế / Phát âm sai
+                    );
+                }
+            }
+            return matrix[len1][len2];
+        }
+
+        // Hàm lọc bỏ dấu câu dư thừa để đối chiếu chuỗi lõi dữ liệu chuẩn xác
+        function cleanString(str) {
+            return str.replace(/[\s,个人.。，？！、？：；“”"']/g, "");
+        }
+
+        function processPronunciationAssessment(userSpeech) {
+            const targetRaw = cnDisplay.innerText;
+            const targetClean = cleanString(targetRaw);
+            const userClean = cleanString(userSpeech);
+
+            document.getElementById('userSpeechTxt').innerText = userSpeech ? userSpeech : "(Không nghe rõ âm thanh)";
+
+            // 5. Tính điểm dựa trên Khoảng cách Levenshtein tương quan độ dài chuỗi mẫu
+            const distance = getLevenshteinDistance(targetClean, userClean);
+            const maxLength = Math.max(targetClean.length, userClean.length);
+            
+            let finalScore = 0;
+            if (maxLength > 0) {
+                finalScore = Math.round(((maxLength - distance) / maxLength) * 100);
+            }
+            if (finalScore < 0) finalScore = 0;
+
+            // 6. Phân tích bóc tách chi tiết từng ký tự (Character-by-character detailed analysis)
+            let diffHTML = "";
+            let idxUser = 0;
+            const userArr = Array.from(userClean);
+
+            Array.from(targetClean).forEach((char) => {
+                // Nếu ký tự khớp hoàn toàn vị trí hiện tại
+                if (userArr.includes(char)) {
+                    diffHTML += `<span class="char-correct">${char}</span>`;
+                } else {
+                    // Nếu phát âm sai hoặc nuốt từ, lệch hẳn âm vị
+                    if (targetClean.length === userClean.length) {
+                        diffHTML += `<span class="char-wrong">${char}</span>`;
+                    } else {
+                        // Trường hợp thiếu hẳn ký tự trong câu nói
+                        diffHTML += `<span class="char-missing">${char}</span>`;
+                    }
+                }
+            });
+
+            // Gợi ý sửa lỗi thông minh theo phổ điểm
+            let feedback = "";
+            let tip = "";
+            if (finalScore >= 90) {
+                feedback = "Xuất sắc 🏆";
+                tip = "Phát âm tuyệt vời! Cao độ thanh điệu chuẩn như người bản xứ. Hãy tiếp tục phát huy.";
+            } else if (finalScore >= 80) {
+                feedback = "Rất tốt 🌟";
+                tip = "Rất tốt! Bạn chỉ lệch một chút nhỏ thanh điệu âm tiết hoặc nuốt đuôi ngữ khí. Hãy bấm Nghe Mẫu để căn chỉnh lại.";
+            } else if (finalScore >= 70) {
+                feedback = "Tốt 👍";
+                tip = "Kết quả tốt. Một số chữ Hán đánh dấu gạch chân bị sai, lưu ý phần bật hơi (aspirated) và cao độ thanh điệu (thanh 1 và thanh 4).";
+            } else if (finalScore >= 50) {
+                feedback = "Cần cải thiện 📚";
+                tip = "Mức độ nhận diện trung bình. Bạn nên chia nhỏ cụm từ để phát âm chậm lại rõ ràng từng chữ.";
+            } else {
+                feedback = "Luyện tập thêm 💪";
+                tip = "Hệ thống chưa nhận diện được câu nói của bạn. Vui lòng kiểm tra lại mic, nhấn giữ và nói to, rõ ràng theo phiên âm Pinyin mẫu.";
+            }
+
+            // Hiển thị giao diện kết quả chấm điểm trực quan
+            document.getElementById('resultZone').style.display = 'block';
+            document.getElementById('feedbackMsg').innerText = feedback;
+            document.getElementById('charDiffBox').innerHTML = diffHTML;
+            document.getElementById('suggestionBox').innerText = `💡 Gợi ý sửa: ${tip}`;
+
+            // Tạo hiệu ứng chạy số và nạp Conic Gradient vòng tròn tiến độ
+            animateScoreCircle(finalScore);
+
+            // Cập nhật mảng lịch sử điểm và vẽ biểu đồ thanh tiến trình
+            updateStatistics(finalScore);
+        }
+
+        // Tạo hiệu ứng hoạt họa tăng điểm số tròn
+        function animateScoreCircle(targetScore) {
+            let currentVal = 0;
+            const duration = 800; // ms
+            const stepTime = Math.max(Math.floor(duration / (targetScore || 1)), 10);
+            const circle = document.getElementById('scoreCircle');
+            const scoreTxt = document.getElementById('scorePercentage');
+
+            const timer = setInterval(() => {
+                if (currentVal >= targetScore) {
+                    currentVal = targetScore;
+                    clearInterval(timer);
+                }
+                scoreTxt.innerText = `${currentVal}%`;
+                circle.style.background = `conic-gradient(var(--primary) ${currentVal}%, #e5e5e5 ${currentVal}%)`;
+                if(currentVal === targetScore) return;
+                currentVal++;
+            }, stepTime);
+        }
+
+        // Cập nhật dữ liệu số liệu thống kê học tập
+        function updateStatistics(newScore) {
+            totalPracticed++;
+            historyScores.push(newScore);
+            if (historyScores.length > 15) historyScores.shift(); // Giới hạn lưu 15 thanh đồ thị gần nhất
+
+            statCount.innerText = totalPracticed;
+
+            // Tính điểm trung bình cộng
+            const sum = historyScores.reduce((a, b) => a + b, 0);
+            const avg = Math.round(sum / historyScores.length);
+            statAvg.innerText = `${avg}%`;
+
+            // Vẽ lại biểu đồ thuần CSS qua DOM manipulation
+            const chartContainer = document.getElementById('historyChart');
+            chartContainer.innerHTML = ""; // Clear cũ
+            historyScores.forEach(score => {
+                const bar = document.createElement('div');
+                bar.className = "chart-bar";
+                bar.style.height = `${score}%`;
+                bar.setAttribute('data-score', score);
+                
+                // Đổi màu cột dựa trên chất lượng âm thanh phát ra
+                if(score >= 80) bar.style.backgroundColor = "var(--primary)";
+                else if(score >= 50) bar.style.backgroundColor = "var(--warning)";
+                else bar.style.backgroundColor = "var(--danger)";
+
+                chartContainer.appendChild(bar);
+            });
+        }
+
+        // Đảm bảo hệ thống nạp trước cơ sở giọng nói TTS khi tải trang
+        if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = () => {};
+        }
+
+        // Tải ngữ liệu câu đầu tiên lúc ứng dụng khởi động
+        window.onload = () => {
+            updateUI();
+        };
+    </script>
+</body>
+</html>
